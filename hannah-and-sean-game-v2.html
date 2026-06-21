@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hannah & Sean: The Adventure v2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:#0a0a12;
+  font-family:'Press Start 2P',monospace;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;color:#fff;overflow:hidden;
+}
+.screen{display:none;width:100%;max-width:720px;flex-direction:column;align-items:center;}
+.screen.active{display:flex;}
+
+/* ── TITLE ── */
+#title-screen{
+  background:radial-gradient(ellipse at 50% 30%,#2a1040 0%,#0a0a18 70%);
+  min-height:100vh;justify-content:center;padding:24px;gap:18px;position:relative;overflow:hidden;
+}
+.stars{position:absolute;inset:0;pointer-events:none;}
+.title-logo{font-size:22px;color:#FF6BAD;text-shadow:0 0 20px #FF6BAD,3px 3px 0 #8B1A50;text-align:center;line-height:1.7;}
+.title-sub{font-size:7px;color:#FFD700;letter-spacing:3px;text-align:center;text-shadow:0 0 8px #FFD700;}
+.title-box{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,107,173,0.3);border-radius:14px;
+  padding:18px 22px;font-family:Nunito,sans-serif;font-size:13px;color:#ccc;line-height:1.9;
+  text-align:center;max-width:520px;
+}
+.btn{
+  background:#FF6BAD;border:none;color:#fff;font-family:'Press Start 2P',monospace;font-size:10px;
+  padding:14px 26px;border-radius:6px;cursor:pointer;border-bottom:4px solid #a83070;
+  transition:all .1s;letter-spacing:1px;
+}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1);}
+.btn:active{transform:translateY(2px);border-bottom-width:1px;}
+.btn.gold{background:#e8a800;border-bottom-color:#9B6F00;color:#1a1a00;}
+.btn.grey{background:#555;border-bottom-color:#333;font-size:8px;}
+
+/* ── CHAR SELECT ── */
+#char-screen{
+  background:radial-gradient(ellipse at 50% 20%,#1a1040 0%,#080814 70%);
+  min-height:100vh;justify-content:center;padding:24px;gap:18px;
+}
+.char-title{font-size:12px;color:#FFD700;text-shadow:0 0 10px #FFD700;}
+.char-sub{font-size:7px;color:#888;letter-spacing:1px;}
+.char-cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;}
+.char-card{
+  background:rgba(255,255,255,0.04);border:2px solid rgba(255,255,255,0.1);border-radius:16px;
+  padding:20px 16px;text-align:center;cursor:pointer;transition:all .2s;width:210px;
+}
+.char-card:hover{border-color:#FF6BAD;background:rgba(255,107,173,0.08);transform:translateY(-4px);}
+.char-card.selected{border-color:#FFD700;background:rgba(255,215,0,0.07);}
+.char-name{font-size:10px;color:#fff;margin-bottom:8px;}
+.char-desc{font-family:Nunito,sans-serif;font-size:12px;color:#999;line-height:1.6;}
+
+/* ── GAME ── */
+#game-screen{background:#000;min-height:100vh;padding:0;justify-content:flex-start;}
+#hud{
+  width:100%;max-width:720px;background:#0d0d1e;padding:7px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:2px solid #FF6BAD;flex-shrink:0;
+}
+.hud-left{display:flex;flex-direction:column;gap:4px;}
+.hud-pname{font-size:7px;color:#FF6BAD;}
+.hp-row{display:flex;align-items:center;gap:6px;}
+.hp-lbl{font-size:6px;color:#FFD700;}
+.hp-track{width:130px;height:11px;background:#1a1a1a;border-radius:6px;overflow:hidden;border:1px solid #333;}
+.hp-bar-fill{height:100%;border-radius:6px;transition:width .35s;}
+.hp-digits{font-size:6px;color:#ccc;}
+.hud-right{font-size:6px;color:#666;text-align:right;line-height:2;}
+#game-wrap{width:100%;max-width:720px;position:relative;flex:1;}
+#gc{display:block;width:100%;image-rendering:pixelated;}
+#ctrl-bar{
+  width:100%;max-width:720px;background:#0d0d1e;border-top:1px solid #1a1a2e;
+  padding:5px 10px;display:flex;justify-content:center;gap:24px;
+}
+.ctrl{font-size:6px;color:#444;}
+
+/* ── BATTLE ── */
+#battle-screen{
+  background:linear-gradient(180deg,#080818 0%,#140828 100%);
+  min-height:100vh;padding:14px;justify-content:flex-start;gap:10px;
+}
+.bt-arena{
+  width:100%;display:flex;justify-content:space-between;align-items:flex-end;
+  background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);
+  border-radius:14px;padding:14px 10px 10px;position:relative;overflow:hidden;
+}
+.bt-arena::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 100%,rgba(100,0,200,0.15),transparent 70%);
+  pointer-events:none;
+}
+.bt-side{text-align:center;flex:1;}
+.bt-canvas-wrap{position:relative;display:inline-block;}
+.bt-anim{display:block;image-rendering:pixelated;}
+.bt-name{font-size:7px;margin-top:6px;margin-bottom:5px;}
+.bt-hptrack{height:9px;border-radius:5px;overflow:hidden;background:#1a1a1a;border:1px solid #333;margin:0 auto;max-width:110px;}
+.bt-hpbar{height:100%;border-radius:5px;transition:width .4s;}
+.bt-hpdig{font-size:6px;color:#aaa;margin-top:3px;}
+.bt-vs{
+  font-size:28px;color:#FF6BAD;align-self:center;
+  text-shadow:0 0 14px #FF6BAD,0 0 30px rgba(255,107,173,.4);
+  font-style:italic;flex-shrink:0;padding:0 8px;
+}
+.bt-msg{
+  width:100%;background:rgba(255,255,255,0.04);border:2px solid rgba(255,107,173,0.3);
+  border-radius:10px;padding:13px 16px;font-family:Nunito,sans-serif;font-size:14px;
+  color:#fff;text-align:center;line-height:1.55;min-height:58px;
+}
+.hl{color:#FFD700;font-weight:900;}
+.qbox{
+  width:100%;background:rgba(255,255,255,0.03);border-radius:12px;
+  padding:14px;border:1px solid rgba(255,255,255,0.08);
+}
+.qnum{font-size:7px;color:#FF6BAD;text-align:center;margin-bottom:8px;}
+.qtxt{
+  font-family:Nunito,sans-serif;font-size:15px;font-weight:800;
+  color:#fff;text-align:center;margin-bottom:14px;line-height:1.5;
+}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.abtn{
+  background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.13);border-radius:8px;
+  color:#fff;font-family:Nunito,sans-serif;font-size:13px;font-weight:800;
+  padding:12px 10px;cursor:pointer;transition:all .15s;line-height:1.3;
+}
+.abtn:hover{background:rgba(255,107,173,0.18);border-color:#FF6BAD;transform:scale(1.02);}
+.abtn.correct{background:rgba(76,175,80,.28);border-color:#4CAF50;color:#8BC34A;}
+.abtn.wrong{background:rgba(244,67,54,.25);border-color:#F44336;color:#FF6B6B;}
+.abtn:disabled{cursor:default;transform:none;}
+.bt-cont{display:none;margin:0 auto;}
+
+/* ── ENDING ── */
+#end-screen{
+  background:radial-gradient(ellipse at 50% 40%,#200a30 0%,#080810 70%);
+  min-height:100vh;justify-content:center;padding:30px 20px;gap:16px;text-align:center;
+}
+.end-hearts{font-size:52px;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+.end-title{font-size:14px;color:#FFD700;text-shadow:2px 2px 0 #8B6000;line-height:1.9;}
+.end-story{
+  font-family:Nunito,sans-serif;font-size:15px;color:#ddd;max-width:500px;line-height:1.9;
+  background:rgba(255,255,255,0.04);border-radius:14px;padding:22px;
+  border:1px solid rgba(255,215,0,0.25);
+}
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<div id="title-screen" class="screen active">
+  <canvas class="stars" id="star-canvas" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
+  <div class="title-logo">💕 HANNAH & SEAN 💕<br><span style="font-size:14px;color:#c8a0ff">THE ADVENTURE</span></div>
+  <div class="title-sub">★ DELUXE EDITION ★</div>
+  <div class="title-box">
+    Five monsters have taken over the house and separated Hannah and Sean!<br>
+    Fight through every room by answering questions about your relationship.
+    Defeat all the monsters, unlock every door, and reunite! 💕
+  </div>
+  <button class="btn" onclick="showCharSelect()">▶ START GAME</button>
+</div>
+
+<!-- CHAR SELECT -->
+<div id="char-screen" class="screen">
+  <div class="char-title">CHOOSE YOUR CHARACTER</div>
+  <div class="char-sub">WHO ARE YOU PLAYING AS TODAY?</div>
+  <div class="char-cards">
+    <div class="char-card" onclick="selectChar('sean')" id="card-sean">
+      <canvas id="sean-prev" width="80" height="96" style="image-rendering:pixelated;width:80px;height:96px;display:block;margin:0 auto 12px;"></canvas>
+      <div class="char-name">SEAN</div>
+      <div class="char-desc">Calm, coffee-loving,<br>secretly a princess at heart 🤴</div>
+    </div>
+    <div class="char-card" onclick="selectChar('hannah')" id="card-hannah">
+      <canvas id="hannah-prev" width="80" height="96" style="image-rendering:pixelated;width:80px;height:96px;display:block;margin:0 auto 12px;"></canvas>
+      <div class="char-name">HANNAH</div>
+      <div class="char-desc">Glasses-wearing,<br>Diet Coke collector 🌹</div>
+    </div>
+  </div>
+  <button class="btn" id="start-btn" onclick="startGame()" style="display:none;">▶ PLAY!</button>
+  <button class="btn grey" onclick="showScreen('title-screen')" style="margin-top:8px;">◀ BACK</button>
+</div>
+
+<!-- GAME -->
+<div id="game-screen" class="screen">
+  <div id="hud">
+    <div class="hud-left">
+      <div class="hud-pname" id="hud-name">PLAYER</div>
+      <div class="hp-row">
+        <div class="hp-lbl">HP</div>
+        <div class="hp-track"><div class="hp-bar-fill" id="hp-fill" style="width:100%;background:linear-gradient(90deg,#4CAF50,#8BC34A)"></div></div>
+        <div class="hp-digits" id="hp-digits">100/100</div>
+      </div>
+    </div>
+    <div class="hud-right" id="hud-info">Room 1/5<br>Monsters 0/5</div>
+  </div>
+  <div id="game-wrap">
+    <canvas id="gc" width="720" height="480"></canvas>
+  </div>
+  <div id="ctrl-bar">
+    <div class="ctrl">ARROW KEYS / WASD — MOVE</div>
+    <div class="ctrl">[ A ] — INTERACT</div>
+  </div>
+</div>
+
+<!-- BATTLE -->
+<div id="battle-screen" class="screen">
+  <div class="bt-arena">
+    <div class="bt-side">
+      <div class="bt-canvas-wrap">
+        <canvas id="bt-player" width="80" height="96" class="bt-anim" style="width:80px;height:96px;"></canvas>
+      </div>
+      <div class="bt-name" id="bt-pname" style="color:#4fc3f7;">PLAYER</div>
+      <div class="bt-hptrack"><div class="bt-hpbar" id="bt-php" style="width:100%;background:linear-gradient(90deg,#4CAF50,#8BC34A)"></div></div>
+      <div class="bt-hpdig" id="bt-pdig">100/100</div>
+    </div>
+    <div class="bt-vs">VS</div>
+    <div class="bt-side">
+      <canvas id="bt-enemy" width="80" height="96" class="bt-anim" style="width:80px;height:96px;"></canvas>
+      <div class="bt-name" id="bt-ename" style="color:#FF6B6B;">ENEMY</div>
+      <div class="bt-hptrack"><div class="bt-hpbar" id="bt-ehp" style="width:100%;background:linear-gradient(90deg,#F44336,#FF6B6B)"></div></div>
+      <div class="bt-hpdig" id="bt-edig">0/0</div>
+    </div>
+  </div>
+  <div class="bt-msg" id="bt-msg">A wild monster appears!</div>
+  <div class="qbox" id="qbox">
+    <div class="qnum" id="qnum">Question 1</div>
+    <div class="qtxt" id="qtxt">Loading...</div>
+    <div class="agrid" id="agrid"></div>
+  </div>
+  <button class="btn bt-cont" id="bt-cont" onclick="battleContinue()">CONTINUE ▶</button>
+</div>
+
+<!-- ENDING -->
+<div id="end-screen" class="screen">
+  <div class="end-hearts">💕</div>
+  <div class="end-title">YOU WIN!<br>HAPPILY EVER AFTER!</div>
+  <canvas id="end-canvas" width="200" height="120" style="image-rendering:pixelated;width:200px;height:120px;"></canvas>
+  <div class="end-story" id="end-story">...</div>
+  <button class="btn" onclick="restartGame()">▶ PLAY AGAIN</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  QUESTIONS
+// ═══════════════════════════════════════════════════════
+const ALL_Q = [
+  {q:"Where did Hannah and Sean go on their first date?",correct:"The Sovereigns pub",wrong:["Harvester restaurant","Virginia Water"]},
+  {q:"How did Hannah and Sean meet?",correct:"On Hinge",wrong:["At Salesian","At The Crown pub"]},
+  {q:"Which pub did Hannah work at, where Sean used to drink?",correct:"The Crown",wrong:["The Anchor","The Happy Man"]},
+  {q:"Where did Sean used to work?",correct:"Costa",wrong:["Starbucks","Café Nero"]},
+  {q:"What is Sean's favourite memory with Hannah?",correct:"Royal Albert Hall Fantasy Orchestra Concert",wrong:["Country on the Common Festival","Weekend in the Cotswolds"]},
+  {q:"What is Hannah's favourite memory with Sean?",correct:"Country on the Common Festival",wrong:["Virginia Water walks","Weekend in Oxford"]},
+  {q:"Where was Sean's longest time away from home?",correct:"Phoenix, Arizona",wrong:["Faslane, Scotland","Cyprus"]},
+  {q:"Which of Sean's ex-teachers is Hannah's favourite?",correct:"David O'Reilly",wrong:["Cris Mourelle","Rorie O'Keefe"]},
+  {q:"What is Hannah's favourite thing about Sean?",correct:"His calmness",wrong:["His humour","His snack choices"]},
+  {q:"What is Sean's favourite thing about Hannah?",correct:"Her laugh",wrong:["Her chaos","Her organisation"]},
+  {q:"What is Sean's favourite food?",correct:"Garlic bread",wrong:["Crisps","Burger"]},
+  {q:"What is Sean's favourite drink?",correct:"Coffee",wrong:["Diet Coke","Beer"]},
+  {q:"What is Hannah's favourite drink?",correct:"Diet Coke",wrong:["Wine","Hot chocolate"]},
+  {q:"What are Hannah's favourite flowers?",correct:"Orange roses",wrong:["Peonies","Lilies"]},
+  {q:"Fill in Sean's phrase: \"Sometimes, I want to be a _____\"",correct:"Princess",wrong:["Toddler","Ogre"]},
+  {q:"Fill in Sean's phrase: \"If I could, I would have a ________\"",correct:"Sword",wrong:["Horse","Plane"]},
+  {q:"Fill in Sean's phrase: \"_______ and his harem of bitches\"",correct:"Papa Smurf",wrong:["Aladdin","Donald Trump"]},
+  {q:"Fill in Sean's phrase: \"Some people sleep talk, some sleepwalk, I sleep ______\"",correct:"Watch that ass",wrong:["Dance","Swear"]},
+  {q:"What is Sean's love language?",correct:"Quality time",wrong:["Gifts","Words of affirmation"]},
+  {q:"What is Hannah's love language?",correct:"Words of affirmation",wrong:["Acts of service","Quality time"]}
+];
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+let qPool=shuffle(ALL_Q),qIdx=0;
+function nextQ(){if(qIdx>=qPool.length){qPool=shuffle(ALL_Q);qIdx=0;}return qPool[qIdx++];}
+
+// ═══════════════════════════════════════════════════════
+//  MONSTERS
+// ═══════════════════════════════════════════════════════
+const MONSTERS=[
+  {name:"THE GHOSTER",  emoji:"👻", hp:2,maxHp:2, dmg:10, reward:20, desc:"Disappears from texts for days...", toWin:2, color:"#9B59B6"},
+  {name:"CLINGY CARL",  emoji:"🐙", hp:3,maxHp:3, dmg:15, reward:20, desc:"Won't give anyone space!",          toWin:3, color:"#E91E63"},
+  {name:"THE GASLIGHTER",emoji:"🕯️",hp:4,maxHp:4, dmg:20, reward:25, desc:"\"That never happened!\"",         toWin:4, color:"#FF9800"},
+  {name:"JEALOUS JERRY",emoji:"😤", hp:4,maxHp:4, dmg:25, reward:25, desc:"Suspicious of everyone!",          toWin:4, color:"#F44336"},
+  {name:"LOVE GOBLIN",  emoji:"👺", hp:5,maxHp:5, dmg:30, reward:35, desc:"FINAL BOSS! The ultimate wrecker!",toWin:5, color:"#FF0000"},
+];
+
+// ═══════════════════════════════════════════════════════
+//  ROOMS
+// ═══════════════════════════════════════════════════════
+const ROOMS=[
+  {name:"🛋️ LIVING ROOM",monsterIdx:0,leftRoom:-1, rightRoom:1},
+  {name:"🍳 KITCHEN",    monsterIdx:1,leftRoom:0,  rightRoom:2},
+  {name:"🛏️ BEDROOM",   monsterIdx:2,leftRoom:1,  rightRoom:3},
+  {name:"🚿 BATHROOM",  monsterIdx:3,leftRoom:2,  rightRoom:4},
+  {name:"🌳 GARDEN",    monsterIdx:4,leftRoom:3,  rightRoom:5},
+];
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let GS={
+  char:'sean', hp:100, maxHp:100,
+  room:0,
+  defeated:[false,false,false,false,false],
+  px:200,py:270,
+  dir:1, // 1=right, -1=left
+  frame:0, frameTimer:0, moving:false,
+  keys:{},
+  raf:null,
+  inBattle:false,
+  nearMonster:false, nearDoorLeft:false, nearDoorRight:false,
+  monster:null, monsterHp:0,
+  bQAnswered:0, bPhase:'question', bQ:null,
+  interactCooldown:0,
+  particles:[],
+};
+
+const CW=720, CH=480;
+const PSPD=3, PSIZE=26, MSIZE=34;
+const DOOR_X_L=42, DOOR_X_R=CW-42, DOOR_Y=270, DOOR_W=52, DOOR_H=110;
+const MON_X=360, MON_Y=270;
+const INTERACT_R=90; // radius for interact prompt
+
+// ═══════════════════════════════════════════════════════
+//  PIXEL ART DRAWING HELPERS
+// ═══════════════════════════════════════════════════════
+// Each "pixel" is drawn at native scale, canvas is scaled via CSS
+
+function px(ctx,x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(x,y,w,h);}
+
+// ── Sean sprite (facing dir: 1=right, -1=left) ──
+// On a 16×20 virtual grid, drawn at scale s
+function drawSean(ctx,ox,oy,s,frame,dir){
+  ctx.save();
+  if(dir===-1){ctx.translate(ox*2,0);ctx.scale(-1,1);}
+  // Hair
+  for(let x=4;x<=11;x++) px(ctx,ox+x*s,oy+0*s,s,s,'#2a1a05');
+  for(let x=3;x<=12;x++) px(ctx,ox+x*s,oy+1*s,s,s,'#3d2508');
+  for(let x=3;x<=12;x++) px(ctx,ox+x*s,oy+2*s,s,s,'#3d2508');
+  // Forehead / face skin
+  for(let x=3;x<=12;x++) for(let y=3;y<=8;y++) px(ctx,ox+x*s,oy+y*s,s,s,'#F0B882');
+  // Side hair shade
+  for(let y=3;y<=5;y++){px(ctx,ox+3*s,oy+y*s,s,s,'#2a1a05');px(ctx,ox+12*s,oy+y*s,s,s,'#2a1a05');}
+  // Eyebrows
+  px(ctx,ox+4*s,oy+3*s,2*s,s,'#3d2508'); px(ctx,ox+10*s,oy+3*s,2*s,s,'#3d2508');
+  // Eyes (blue)
+  px(ctx,ox+4*s,oy+5*s,2*s,s,'#1a4a90'); px(ctx,ox+10*s,oy+5*s,2*s,s,'#1a4a90');
+  px(ctx,ox+4*s,oy+5*s,s,s,'#0a2860');   px(ctx,ox+10*s,oy+5*s,s,s,'#0a2860');
+  px(ctx,ox+5*s,oy+5*s,s,s,'#6090d0');   px(ctx,ox+11*s,oy+5*s,s,s,'#6090d0'); // highlight
+  // Nose
+  px(ctx,ox+7*s,oy+6*s,2*s,s,'#d09060');
+  // Beard (ginger)
+  for(let x=4;x<=11;x++) px(ctx,ox+x*s,oy+7*s,s,s,'#C05010');
+  for(let x=3;x<=12;x++) px(ctx,ox+x*s,oy+8*s,s,s,'#C05010');
+  // Neck
+  for(let x=6;x<=9;x++) px(ctx,ox+x*s,oy+9*s,s,s,'#F0B882');
+  // Body – light grey zip-up jumper
+  for(let x=3;x<=12;x++) for(let y=10;y<=16;y++) px(ctx,ox+x*s,oy+y*s,s,s,'#B8B8A8');
+  // Zip line
+  for(let y=10;y<=16;y++) px(ctx,ox+7*s,oy+y*s,s,s,'#888880');
+  // Inner shirt (dark)
+  for(let y=10;y<=12;y++) px(ctx,ox+8*s,oy+y*s,s,s,'#333344');
+  // Sleeve shading
+  for(let y=10;y<=14;y++){px(ctx,ox+3*s,oy+y*s,s,s,'#9a9a8a');px(ctx,ox+12*s,oy+y*s,s,s,'#9a9a8a');}
+  // Arms (hang down or swing)
+  const armSwingL = frame===1?1:0, armSwingR = frame===1?-1:0;
+  for(let y=10;y<=14;y++){
+    px(ctx,ox+(2)*s,oy+(y+armSwingL)*s,s,s,'#B8B8A8');
+    px(ctx,ox+(13)*s,oy+(y+armSwingR)*s,s,s,'#B8B8A8');
+  }
+  // Hands
+  px(ctx,ox+2*s,oy+(14+armSwingL)*s,s,s,'#F0B882');
+  px(ctx,ox+13*s,oy+(14+armSwingR)*s,s,s,'#F0B882');
+  // Belt
+  for(let x=3;x<=12;x++) px(ctx,ox+x*s,oy+16*s,s,s,'#444');
+  // Trousers (dark navy)
+  const legLY=frame===1?1:0, legRY=frame===1?0:1;
+  for(let y=17;y<=19;y++) px(ctx,ox+3*s,oy+(y+legLY)*s,2*s,s,'#223355');
+  for(let y=17;y<=19;y++) px(ctx,ox+10*s,oy+(y+legRY)*s,2*s,s,'#223355');
+  // Shoes
+  px(ctx,ox+2*s,oy+(19+legLY)*s,3*s,s,'#111111');
+  px(ctx,ox+10*s,oy+(19+legRY)*s,3*s,s,'#111111');
+  ctx.restore();
+}
+
+// ── Hannah sprite ──
+function drawHannah(ctx,ox,oy,s,frame,dir){
+  ctx.save();
+  if(dir===-1){ctx.translate(ox*2,0);ctx.scale(-1,1);}
+  // Long hair behind (auburn, wider than face)
+  for(let x=2;x<=13;x++) for(let y=1;y<=14;y++){
+    if(x<=3||x>=12) px(ctx,ox+x*s,oy+y*s,s,s,'#9B3D10');
+  }
+  // Top of hair
+  for(let x=4;x<=11;x++) for(let y=0;y<=2;y++) px(ctx,ox+x*s,oy+y*s,s,s,'#B84A18');
+  for(let x=3;x<=12;x++) px(ctx,ox+x*s,oy+2*s,s,s,'#B84A18');
+  // Hair over forehead
+  for(let x=4;x<=11;x++) px(ctx,ox+x*s,oy+3*s,s,s,'#B84A18');
+  // Face skin
+  for(let x=4;x<=11;x++) for(let y=3;y<=8;y++) px(ctx,ox+x*s,oy+y*s,s,s,'#F0B882');
+  // Glasses frames (dark thick)
+  px(ctx,ox+4*s,oy+5*s,3*s,s,'#1a1a1a'); px(ctx,ox+9*s,oy+5*s,3*s,s,'#1a1a1a');
+  px(ctx,ox+4*s,oy+4*s,3*s,s,'#1a1a1a'); px(ctx,ox+9*s,oy+4*s,3*s,s,'#1a1a1a');
+  px(ctx,ox+7*s,oy+5*s,2*s,s,'#1a1a1a'); // bridge
+  // Lenses (blue tint)
+  px(ctx,ox+5*s,oy+4*s,s,s,'rgba(140,200,255,0.5)'); px(ctx,ox+10*s,oy+4*s,s,s,'rgba(140,200,255,0.5)');
+  px(ctx,ox+5*s,oy+5*s,s,s,'rgba(140,200,255,0.5)'); px(ctx,ox+10*s,oy+5*s,s,s,'rgba(140,200,255,0.5)');
+  // Eyes (blue)
+  px(ctx,ox+5*s,oy+5*s,s,s,'#3a7ac0'); px(ctx,ox+10*s,oy+5*s,s,s,'#3a7ac0');
+  // Nose
+  px(ctx,ox+7*s,oy+6*s,2*s,s,'#d09060');
+  // Smile (lips)
+  px(ctx,ox+5*s,oy+7*s,s,s,'#cc3355'); px(ctx,ox+9*s,oy+7*s,s,s,'#cc3355');
+  px(ctx,ox+6*s,oy+8*s,4*s,s,'#cc3355');
+  // Neck
+  for(let x=6;x<=9;x++) px(ctx,ox+x*s,oy+9*s,s,s,'#F0B882');
+  // Body – red jumper
+  for(let x=3;x<=12;x++) for(let y=10;y<=14;y++) px(ctx,ox+x*s,oy+y*s,s,s,'#CC2233');
+  // Jumper shading
+  for(let y=10;y<=14;y++){px(ctx,ox+3*s,oy+y*s,s,s,'#aa1a25');px(ctx,ox+12*s,oy+y*s,s,s,'#aa1a25');}
+  // Arms swing
+  const aL=frame===1?1:0, aR=frame===1?-1:0;
+  for(let y=10;y<=13;y++){
+    px(ctx,ox+2*s,oy+(y+aL)*s,s,s,'#CC2233');
+    px(ctx,ox+13*s,oy+(y+aR)*s,s,s,'#CC2233');
+  }
+  px(ctx,ox+2*s,oy+(13+aL)*s,s,s,'#F0B882');
+  px(ctx,ox+13*s,oy+(13+aR)*s,s,s,'#F0B882');
+  // Waist / skirt band
+  for(let x=3;x<=12;x++) px(ctx,ox+x*s,oy+15*s,s,s,'#111122');
+  // Skirt (dark, slightly flared)
+  for(let y=15;y<=18;y++){
+    const pad=Math.floor((y-15)*0.6);
+    for(let x=3-pad;x<=12+pad;x++) px(ctx,ox+x*s,oy+y*s,s,s,'#1a1a2a');
+  }
+  // Legs (skin)
+  const lL=frame===1?1:0, lR=frame===1?0:1;
+  for(let y=18;y<=19;y++){
+    px(ctx,ox+4*s,oy+(y+lL)*s,2*s,s,'#F0B882');
+    px(ctx,ox+10*s,oy+(y+lR)*s,2*s,s,'#F0B882');
+  }
+  // Boots
+  px(ctx,ox+3*s,oy+(19+lL)*s,3*s,s,'#111111');
+  px(ctx,ox+9*s,oy+(19+lR)*s,3*s,s,'#111111');
+  ctx.restore();
+}
+
+// Draw monster characters on canvas
+function drawMonsterSprite(ctx,monIdx,ox,oy,s,t){
+  const bob=Math.sin(t*2)*3;
+  const cols=[
+    ['#6a0dad','#9b59b6','#c39bd3'], // ghoster – purple
+    ['#880e4f','#e91e63','#f48fb1'], // clingy carl – pink
+    ['#e65100','#ff9800','#ffcc80'], // gaslighter – orange
+    ['#b71c1c','#f44336','#ef9a9a'], // jealous jerry – red
+    ['#7b0000','#ff1a1a','#ff8080'], // love goblin – deep red
+  ];
+  const [dark,mid,light]=cols[monIdx]||cols[0];
+  const oy2=oy+bob;
+  // Shadow on ground
+  ctx.save();
+  ctx.globalAlpha=0.25;
+  ctx.fillStyle='#000';
+  ctx.beginPath();ctx.ellipse(ox+8*s,oy+22*s,7*s,2*s,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;ctx.restore();
+
+  if(monIdx===0){// Ghost
+    // Sheet body
+    for(let x=2;x<=13;x++) for(let y=2;y<=14;y++) px(ctx,ox+x*s,oy2+y*s,s,s,mid);
+    // Round top
+    for(let x=4;x<=11;x++) px(ctx,ox+x*s,oy2+1*s,s,s,mid);
+    for(let x=5;x<=10;x++) px(ctx,ox+x*s,oy2+0*s,s,s,mid);
+    // Wavy bottom
+    px(ctx,ox+2*s,oy2+14*s,2*s,s,mid); px(ctx,ox+6*s,oy2+14*s,2*s,s,mid);
+    px(ctx,ox+10*s,oy2+14*s,2*s,s,mid);
+    // Eyes
+    px(ctx,ox+4*s,oy2+6*s,3*s,2*s,'#fff'); px(ctx,ox+9*s,oy2+6*s,3*s,2*s,'#fff');
+    px(ctx,ox+5*s,oy2+7*s,s,s,dark); px(ctx,ox+10*s,oy2+7*s,s,s,dark);
+    // Mouth
+    px(ctx,ox+5*s,oy2+9*s,6*s,s,'#222'); px(ctx,ox+5*s,oy2+10*s,s,s,'#222');
+    px(ctx,ox+10*s,oy2+10*s,s,s,'#222');
+    // Highlight
+    px(ctx,ox+6*s,oy2+2*s,2*s,2*s,light);
+  } else if(monIdx===1){// Octopus / Clingy Carl
+    // Body round
+    for(let x=3;x<=12;x++) for(let y=3;y<=10;y++) px(ctx,ox+x*s,oy2+y*s,s,s,mid);
+    for(let x=4;x<=11;x++) px(ctx,ox+x*s,oy2+2*s,s,s,mid);
+    for(let x=5;x<=10;x++) px(ctx,ox+x*s,oy2+1*s,s,s,mid);
+    // Tentacles (8 of them, alternating)
+    const tOff=Math.sin(t*3)*2;
+    for(let i=0;i<4;i++){
+      const tx=ox+(3+i*3)*s, tend=tOff*(i%2===0?1:-1);
+      for(let y=10;y<=15;y++) px(ctx,tx,oy2+(y+tend)*s,s,s,dark);
+    }
+    // Eyes
+    px(ctx,ox+4*s,oy2+5*s,3*s,2*s,'#fff'); px(ctx,ox+9*s,oy2+5*s,3*s,2*s,'#fff');
+    px(ctx,ox+5*s,oy2+6*s,s,s,'#000'); px(ctx,ox+10*s,oy2+6*s,s,s,'#000');
+    // Heart marks
+    px(ctx,ox+6*s,oy2+8*s,s,s,'#ff80ab'); px(ctx,ox+9*s,oy2+8*s,s,s,'#ff80ab');
+    px(ctx,ox+5*s,oy2+2*s,2*s,s,light);
+  } else if(monIdx===2){// Candle / Gaslighter
+    // Candle stick
+    for(let x=5;x<=10;x++) for(let y=8;y<=17;y++) px(ctx,ox+x*s,oy2+y*s,s,s,mid);
+    // Wax drips
+    px(ctx,ox+5*s,oy2+10*s,s,2*s,'#ffcc80'); px(ctx,ox+10*s,oy2+12*s,s,2*s,'#ffcc80');
+    // Wick
+    px(ctx,ox+7*s,oy2+6*s,2*s,s,'#333');px(ctx,ox+7*s,oy2+7*s,2*s,s,'#333');
+    // Flame (flickers)
+    const flameH=3+Math.floor(Math.sin(t*5)*1);
+    px(ctx,ox+6*s,oy2+(6-flameH)*s,4*s,flameH*s,'#ff6600');
+    px(ctx,ox+7*s,oy2+(6-flameH-1)*s,2*s,2*s,'#ffff00');
+    // Evil face on candle
+    px(ctx,ox+6*s,oy2+11*s,s,s,'#000'); px(ctx,ox+9*s,oy2+11*s,s,s,'#000');
+    px(ctx,ox+6*s,oy2+13*s,4*s,s,'#000');
+    px(ctx,ox+5*s,oy2+14*s,s,s,'#000'); px(ctx,ox+10*s,oy2+14*s,s,s,'#000');
+    // Base
+    for(let x=4;x<=11;x++) px(ctx,ox+x*s,oy2+17*s,s,2*s,'#888860');
+  } else if(monIdx===3){// Angry face / Jealous Jerry
+    // Body
+    for(let x=2;x<=13;x++) for(let y=4;y<=15;y++) px(ctx,ox+x*s,oy2+y*s,s,s,mid);
+    for(let x=4;x<=11;x++) px(ctx,ox+x*s,oy2+3*s,s,s,mid);
+    for(let x=5;x<=10;x++) px(ctx,ox+x*s,oy2+2*s,s,s,mid);
+    // Angry brow
+    for(let i=0;i<4;i++){px(ctx,ox+(4+i)*s,oy2+(5-i)*s,s,s,'#000');px(ctx,ox+(11-i)*s,oy2+(5-i)*s,s,s,'#000');}
+    // Eyes
+    px(ctx,ox+4*s,oy2+7*s,3*s,2*s,'#fff100'); px(ctx,ox+9*s,oy2+7*s,3*s,2*s,'#fff100');
+    px(ctx,ox+5*s,oy2+8*s,s,s,'#000'); px(ctx,ox+10*s,oy2+8*s,s,s,'#000');
+    // Mouth (grumpy)
+    px(ctx,ox+5*s,oy2+12*s,6*s,s,'#000');
+    px(ctx,ox+5*s,oy2+11*s,s,s,'#000'); px(ctx,ox+10*s,oy2+11*s,s,s,'#000');
+    // Steam from head
+    const sOff=Math.floor(t*3)%3;
+    px(ctx,ox+6*s,oy2+(1-sOff)*s,s,s,'rgba(255,255,255,0.6)');
+    px(ctx,ox+9*s,oy2+(2-sOff)*s,s,s,'rgba(255,255,255,0.6)');
+    // Highlights
+    px(ctx,ox+4*s,oy2+4*s,2*s,s,light);
+  } else {// Love Goblin – Final Boss
+    // Larger & scarier
+    for(let x=1;x<=14;x++) for(let y=2;y<=16;y++) px(ctx,ox+x*s,oy2+y*s,s,s,mid);
+    for(let x=3;x<=12;x++) px(ctx,ox+x*s,oy2+1*s,s,s,mid);
+    for(let x=4;x<=11;x++) px(ctx,ox+x*s,oy2+0*s,s,s,mid);
+    // Horns
+    px(ctx,ox+2*s,oy2+0*s,2*s,2*s,dark); px(ctx,ox+12*s,oy2+0*s,2*s,2*s,dark);
+    // Glowing eyes
+    const glow=0.6+Math.sin(t*4)*0.4;
+    ctx.save();ctx.shadowBlur=10;ctx.shadowColor='#ff0000';
+    px(ctx,ox+3*s,oy2+6*s,4*s,3*s,`rgba(255,50,50,${glow})`);
+    px(ctx,ox+9*s,oy2+6*s,4*s,3*s,`rgba(255,50,50,${glow})`);
+    ctx.restore();
+    px(ctx,ox+4*s,oy2+7*s,2*s,s,'#fff'); px(ctx,ox+10*s,oy2+7*s,2*s,s,'#fff');
+    // Evil grin
+    px(ctx,ox+3*s,oy2+11*s,10*s,s,'#000');
+    px(ctx,ox+3*s,oy2+10*s,s,s,'#000'); px(ctx,ox+12*s,oy2+10*s,s,s,'#000');
+    // Fangs
+    px(ctx,ox+5*s,oy2+12*s,s,2*s,'#fff'); px(ctx,ox+7*s,oy2+12*s,s,2*s,'#fff');
+    px(ctx,ox+10*s,oy2+12*s,s,2*s,'#fff');
+    // Clawed hands
+    const cL=Math.sin(t*2)*2, cR=-Math.sin(t*2)*2;
+    for(let y=8;y<=14;y++){px(ctx,ox+0*s,oy2+(y+cL)*s,s,s,dark);px(ctx,ox+15*s,oy2+(y+cR)*s,s,s,dark);}
+    // Highlight
+    px(ctx,ox+5*s,oy2+2*s,3*s,2*s,light);
+  }
+}
+
+// ── Battle versions – enemy faces player (flipped) ──
+function drawMonsterBattle(canvasEl,monIdx){
+  const ctx=canvasEl.getContext('2d');
+  ctx.clearRect(0,0,80,96);
+  const t=Date.now()/400;
+  const s=4;
+  ctx.save();
+  ctx.translate(80,0);ctx.scale(-1,1);
+  drawMonsterSprite(ctx,monIdx,0,8,s,t);
+  ctx.restore();
+}
+
+function drawPlayerBattle(canvasEl,char,frame){
+  const ctx=canvasEl.getContext('2d');
+  ctx.clearRect(0,0,80,96);
+  const s=4;
+  if(char==='sean') drawSean(ctx,8,4,s,frame,1);
+  else drawHannah(ctx,8,4,s,frame,1);
+}
+
+// ═══════════════════════════════════════════════════════
+//  ROOM DRAWING
+// ═══════════════════════════════════════════════════════
+const FLOOR_Y=320; // where floor starts
+const WALL_H=FLOOR_Y;
+
+const PALETTES=[
+  // Living Room
+  {wall:'#5C3320',wallTop:'#3d2010',floor:'#8B6535',floorDark:'#6B4A20',skirting:'#3d2010',ceiling:'#4a2a15'},
+  // Kitchen
+  {wall:'#2a3d20',wallTop:'#1a2a12',floor:'#5a7040',floorDark:'#3d5028',skirting:'#1a2a12',ceiling:'#223018'},
+  // Bedroom
+  {wall:'#1e2a4a',wallTop:'#121828',floor:'#2a3a6a',floorDark:'#1a2850',skirting:'#121828',ceiling:'#141a30'},
+  // Bathroom
+  {wall:'#1a3a3a',wallTop:'#0d2020',floor:'#244444',floorDark:'#162828',skirting:'#0d2020',ceiling:'#102020'},
+  // Garden – open sky
+  {wall:'#5a8090',wallTop:'#3a6070',floor:'#3a7030',floorDark:'#2a5020',skirting:'#2a5020',ceiling:'#70a8c0'},
+];
+
+function drawRoom(ctx,roomIdx,t){
+  const P=PALETTES[roomIdx];
+  const GW=CW, GH=CH;
+
+  // Sky / ceiling gradient
+  const skyGrad=ctx.createLinearGradient(0,0,0,WALL_H);
+  skyGrad.addColorStop(0,P.ceiling);
+  skyGrad.addColorStop(1,P.wall);
+  ctx.fillStyle=skyGrad;
+  ctx.fillRect(0,0,GW,WALL_H);
+
+  // Wallpaper pattern
+  ctx.save();ctx.globalAlpha=0.07;
+  ctx.fillStyle='#fff';
+  for(let wx=0;wx<GW;wx+=40) for(let wy=20;wy<WALL_H-10;wy+=40){
+    ctx.beginPath();ctx.arc(wx,wy,3,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+
+  // Skirting board
+  ctx.fillStyle=P.skirting;
+  ctx.fillRect(0,WALL_H-8,GW,10);
+
+  // Floor – perspective tiles
+  const floorGrad=ctx.createLinearGradient(0,FLOOR_Y,0,GH);
+  floorGrad.addColorStop(0,P.floor);
+  floorGrad.addColorStop(1,P.floorDark);
+  ctx.fillStyle=floorGrad;
+  ctx.fillRect(0,FLOOR_Y,GW,GH-FLOOR_Y);
+
+  // Floor tile grid (perspective-ish)
+  ctx.strokeStyle='rgba(0,0,0,0.15)';ctx.lineWidth=1;
+  for(let tx=0;tx<GW;tx+=60) ctx.strokeRect(tx,FLOOR_Y,60,GH-FLOOR_Y);
+  for(let ty=FLOOR_Y;ty<GH;ty+=40) ctx.strokeRect(0,ty,GW,40);
+
+  // Ambient light circle (lamp effect)
+  const lampGrad=ctx.createRadialGradient(GW/2,WALL_H/2,0,GW/2,WALL_H/2,280);
+  lampGrad.addColorStop(0,'rgba(255,240,200,0.08)');
+  lampGrad.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=lampGrad;
+  ctx.fillRect(0,0,GW,GH);
+
+  // Room-specific furniture
+  drawFurniture(ctx,roomIdx,t);
+}
+
+function drawFurniture(ctx,roomIdx,t){
+  const shade=(col,amt)=>col; // placeholder – we use direct colors
+  if(roomIdx===0){ // LIVING ROOM
+    // Back wall picture
+    ctx.fillStyle='#2a1808';ctx.fillRect(260,60,200,130);
+    ctx.fillStyle='#d4a870';ctx.fillRect(265,65,190,120);
+    // Simple art – horizon painting
+    ctx.fillStyle='#6090c0';ctx.fillRect(265,65,190,60);
+    ctx.fillStyle='#50701a';ctx.fillRect(265,125,190,60);
+    ctx.fillStyle='#e0c060';
+    for(let i=0;i<8;i++) ctx.fillRect(265+i*25,100,15,30);
+    // Frame
+    ctx.strokeStyle='#6B4020';ctx.lineWidth=5;ctx.strokeRect(260,60,200,130);
+
+    // TV unit
+    ctx.fillStyle='#3d2010';ctx.fillRect(80,220,560,30);
+    ctx.fillStyle='#2a1008';ctx.fillRect(80,220,560,6);
+    // TV
+    ctx.fillStyle='#111';ctx.fillRect(260,100,200,125);
+    ctx.fillStyle='#0a1428';ctx.fillRect(265,105,190,115);
+    // TV screen glow
+    const tvGlow=ctx.createRadialGradient(360,162,10,360,162,90);
+    tvGlow.addColorStop(0,'rgba(40,80,200,0.3)');tvGlow.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=tvGlow;ctx.fillRect(265,105,190,115);
+    // Scan lines
+    ctx.save();ctx.globalAlpha=0.06;ctx.fillStyle='#fff';
+    for(let y=105;y<220;y+=4) ctx.fillRect(265,y,190,2);
+    ctx.restore();
+    // TV stand
+    ctx.fillStyle='#222';ctx.fillRect(340,225,40,8);
+
+    // Sofa
+    ctx.fillStyle='#6B3010';ctx.fillRect(90,270,260,80);
+    // Cushions back
+    ctx.fillStyle='#8B4520';ctx.fillRect(90,250,260,28);
+    ctx.fillStyle='#9B5530';ctx.fillRect(92,252,256,24);
+    // Seat cushions
+    ctx.fillStyle='#7B3818';ctx.fillRect(95,272,126,55);ctx.fillRect(226,272,120,55);
+    ctx.fillStyle='#8B4828';ctx.fillRect(97,274,122,51);ctx.fillRect(228,274,116,51);
+    // Armrests
+    ctx.fillStyle='#6B3010';ctx.fillRect(88,250,10,80);ctx.fillRect(352,250,10,80);
+    // Sofa legs
+    ctx.fillStyle='#3d1800';
+    [95,180,265,350].forEach(x=>ctx.fillRect(x,348,12,6));
+
+    // Coffee table
+    ctx.fillStyle='#5C2808';ctx.fillRect(420,290,200,16);
+    ctx.fillStyle='#6B3418';ctx.fillRect(420,290,200,8);
+    // Table legs
+    ctx.fillStyle='#4a2008';
+    [[422,304],[612,304],[422,304],[612,304]].forEach(([x,y])=>ctx.fillRect(x,y,8,30));
+    [422,612].forEach(x=>ctx.fillRect(x,304,8,28));
+    // Mug on table
+    ctx.fillStyle='#fff';ctx.fillRect(490,275,20,20);
+    ctx.fillStyle='#6B3418';ctx.fillRect(492,277,16,16);
+    ctx.fillStyle='rgba(80,40,10,0.8)';ctx.fillRect(492,277,16,8);
+
+    // Lamp (right side)
+    ctx.fillStyle='#3d2010';ctx.fillRect(600,170,8,80);
+    ctx.fillStyle='#e8d060';ctx.beginPath();ctx.moveTo(600,170);ctx.lineTo(580,140);ctx.lineTo(628,140);ctx.closePath();ctx.fill();
+    // Lamp glow
+    const lampG=ctx.createRadialGradient(604,155,0,604,155,70);
+    lampG.addColorStop(0,'rgba(255,240,160,0.25)');lampG.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=lampG;ctx.fillRect(530,100,150,200);
+  }
+  else if(roomIdx===1){ // KITCHEN
+    // Counter top
+    const counterGrad=ctx.createLinearGradient(0,228,0,238);
+    counterGrad.addColorStop(0,'#d0d0c0');counterGrad.addColorStop(1,'#a0a090');
+    ctx.fillStyle=counterGrad;ctx.fillRect(60,228,420,14);
+    // Counter body
+    ctx.fillStyle='#5a4a30';ctx.fillRect(60,242,420,90);
+    // Cabinet doors
+    ctx.fillStyle='#4a3a22';
+    [65,175,285,395].forEach(x=>{
+      ctx.fillRect(x,242,100,85);
+      ctx.strokeStyle='#3a2a12';ctx.lineWidth=2;ctx.strokeRect(x+2,244,96,81);
+      // Handle
+      ctx.fillStyle='#c0b060';ctx.fillRect(x+42,280,16,6);ctx.fillStyle='#4a3a22';
+    });
+
+    // Upper cabinets
+    ctx.fillStyle='#4a3a22';ctx.fillRect(60,80,420,120);
+    ctx.fillStyle='#3a2a12';ctx.strokeStyle='#3a2a12';ctx.lineWidth=2;
+    [65,175,285,395].forEach(x=>{
+      ctx.strokeRect(x+2,84,96,112);
+      ctx.fillStyle='#c0b060';ctx.fillRect(x+42,134,16,5);ctx.fillStyle='#4a3a22';
+    });
+
+    // Hob / cooker
+    ctx.fillStyle='#222';ctx.fillRect(500,120,160,200);
+    ctx.fillStyle='#333';ctx.fillRect(505,125,150,80);
+    // Burners
+    [[530,155],[625,155],[530,195],[625,195]].forEach(([bx,by])=>{
+      ctx.strokeStyle='#555';ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(bx,by,16,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.arc(bx,by,8,0,Math.PI*2);ctx.stroke();
+    });
+    // Oven window
+    ctx.fillStyle='#111';ctx.fillRect(510,210,140,100);
+    ctx.fillStyle='rgba(255,120,0,0.05)';ctx.fillRect(512,212,136,96);
+    ctx.strokeStyle='#555';ctx.lineWidth=2;ctx.strokeRect(510,210,140,100);
+
+    // Fridge (left)
+    ctx.fillStyle='#d0d0d0';ctx.fillRect(500,60,160,200); // covered by hob? Let's offset
+    // Actually put fridge on left wall side
+    ctx.fillStyle='#ccc';ctx.fillRect(0,60,60,280);
+    ctx.fillStyle='#bbb';ctx.fillRect(2,62,56,136);ctx.fillRect(2,200,56,136);
+    ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.strokeRect(2,62,56,136);ctx.strokeRect(2,200,56,136);
+    // Fridge handle
+    ctx.fillStyle='#888';ctx.fillRect(50,115,6,30);ctx.fillRect(50,235,6,30);
+
+    // Coffee machine (Sean's fave!)
+    ctx.fillStyle='#333';ctx.fillRect(490,162,50,70);
+    ctx.fillStyle='#111';ctx.fillRect(494,165,42,40);
+    ctx.fillStyle='#c0a030';ctx.fillRect(504,168,22,8); // display
+    ctx.fillStyle='#555';ctx.fillRect(505,200,20,5); // drip tray
+    ctx.fillStyle='#6B3418';ctx.fillRect(511,205,8,20); // cup
+    ctx.fillStyle='rgba(40,10,0,0.8)';ctx.fillRect(512,207,6,10);
+    // Steam
+    const steam=Math.sin(t*3)*2;
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,0.4)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(515,202);ctx.bezierCurveTo(513,195+steam,517,188,515,182);ctx.stroke();
+    ctx.restore();
+
+    // Diet Coke can (Hannah's fave!)
+    ctx.fillStyle='#cc0000';ctx.fillRect(560,195,22,40);
+    ctx.fillStyle='#fff';ctx.fillRect(560,205,22,6);
+    ctx.fillStyle='#cc0000';ctx.fillRect(560,211,22,2);
+    ctx.fillStyle='#aaa';ctx.fillRect(563,193,16,4);ctx.fillStyle='#888';ctx.fillRect(563,193,16,2);
+
+    // Tiles on wall (behind counter)
+    ctx.save();ctx.globalAlpha=0.12;ctx.strokeStyle='#fff';ctx.lineWidth=1;
+    for(let x=60;x<480;x+=20) ctx.strokeRect(x,200,20,28);
+    ctx.restore();
+
+    // Window (back wall)
+    ctx.fillStyle='#1a2a3a';ctx.fillRect(200,100,160,110);
+    ctx.fillStyle='rgba(160,200,240,0.6)';ctx.fillRect(204,104,152,102);
+    ctx.fillStyle='#2a3a4a';ctx.fillRect(278,104,4,102);ctx.fillRect(204,154,152,4);
+    // Garden outside
+    ctx.save();ctx.beginPath();ctx.rect(204,104,152,102);ctx.clip();
+    ctx.fillStyle='#4a8a30';ctx.fillRect(204,170,152,50);
+    ctx.fillStyle='#70a8c0';ctx.fillRect(204,104,152,66);
+    ctx.restore();
+    // Window frame
+    ctx.strokeStyle='#8B6535';ctx.lineWidth=4;ctx.strokeRect(200,100,160,110);
+  }
+  else if(roomIdx===2){ // BEDROOM
+    // Bed (centred, detailed)
+    // Bedframe
+    ctx.fillStyle='#4a3020';ctx.fillRect(180,180,380,160);
+    // Headboard
+    ctx.fillStyle='#5a3828';ctx.fillRect(175,140,390,50);
+    ctx.fillStyle='#6a4838';ctx.fillRect(180,145,380,42);
+    // Post decorations
+    [[175,135],[565,135]].forEach(([x,y])=>{ctx.fillStyle='#8B5A3a';ctx.fillRect(x,y,12,12);});
+    // Mattress
+    ctx.fillStyle='#e8e0d0';ctx.fillRect(185,185,370,145);
+    // Pillows (two)
+    ctx.fillStyle='#f5f0e8';
+    ctx.fillRect(192,190,170,55);ctx.fillRect(378,190,170,55);
+    ctx.fillStyle='rgba(0,0,0,0.05)';
+    ctx.fillRect(192,190,170,55);ctx.fillRect(378,190,170,55); // shadow
+    // Duvet
+    const duvetGrad=ctx.createLinearGradient(185,250,185,330);
+    duvetGrad.addColorStop(0,'#8090c0');duvetGrad.addColorStop(1,'#5a6890');
+    ctx.fillStyle=duvetGrad;ctx.fillRect(185,250,370,80);
+    // Duvet pattern
+    ctx.save();ctx.globalAlpha=0.15;ctx.strokeStyle='#fff';ctx.lineWidth=1;
+    for(let x=185;x<555;x+=40) ctx.strokeRect(x,250,40,80);
+    ctx.restore();
+    // Heart on duvet (cute!)
+    ctx.save();ctx.globalAlpha=0.3;ctx.fillStyle='#ff80a0';
+    ctx.font='bold 28px serif';ctx.textAlign='center';
+    ctx.fillText('❤',370,300);ctx.restore();
+    // Bedside table L
+    ctx.fillStyle='#4a3020';ctx.fillRect(100,230,80,100);
+    ctx.fillStyle='#5a3828';ctx.fillRect(100,230,80,12);
+    // Lamp on table
+    ctx.fillStyle='#8B5a30';ctx.fillRect(136,192,8,40);
+    ctx.fillStyle='#ffe0a0';ctx.beginPath();ctx.moveTo(136,192);ctx.lineTo(122,170);ctx.lineTo(152,170);ctx.closePath();ctx.fill();
+    const lgL=ctx.createRadialGradient(140,181,0,140,181,50);
+    lgL.addColorStop(0,'rgba(255,240,160,0.3)');lgL.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=lgL;ctx.fillRect(90,150,100,130);
+    // Bedside table R
+    ctx.fillStyle='#4a3020';ctx.fillRect(560,230,80,100);
+    ctx.fillStyle='#5a3828';ctx.fillRect(560,230,80,12);
+    // Book on R table
+    ctx.fillStyle='#c03020';ctx.fillRect(568,215,50,16);
+    ctx.fillStyle='#a02010';ctx.fillRect(568,215,6,16);
+    // Wardrobe
+    ctx.fillStyle='#3d2810';ctx.fillRect(30,70,120,250);
+    ctx.fillStyle='#4d3820';ctx.fillRect(35,75,52,240);ctx.fillRect(93,75,52,240);
+    ctx.strokeStyle='#2d1808';ctx.lineWidth=2;
+    ctx.strokeRect(35,75,52,240);ctx.strokeRect(93,75,52,240);
+    ctx.fillStyle='#c0a040';ctx.fillRect(83,190,6,18);ctx.fillRect(91,190,6,18);
+    // Mirror on wall
+    ctx.fillStyle='#6a5030';ctx.fillRect(560,80,120,180);
+    ctx.fillStyle='rgba(200,220,255,0.3)';ctx.fillRect(565,85,110,170);
+    ctx.strokeStyle='#8a7050';ctx.lineWidth=3;ctx.strokeRect(560,80,120,180);
+    // Reflection shimmer
+    ctx.save();ctx.globalAlpha=0.2;ctx.fillStyle='#fff';
+    ctx.fillRect(568,88,30,160);ctx.restore();
+  }
+  else if(roomIdx===3){ // BATHROOM
+    // Tiles (white grid)
+    ctx.fillStyle='#e8e8e8';ctx.fillRect(0,0,CW,FLOOR_Y);
+    ctx.strokeStyle='#c0c0c0';ctx.lineWidth=1;
+    for(let x=0;x<CW;x+=40) for(let y=0;y<FLOOR_Y;y+=40) ctx.strokeRect(x,y,40,40);
+    // Tile grout (coloured row at middle)
+    ctx.fillStyle='rgba(100,180,180,0.1)';
+    for(let y=0;y<FLOOR_Y;y+=80) ctx.fillRect(0,y,CW,40);
+
+    // Bath (big, centred-left)
+    ctx.fillStyle='#c8d8e8';ctx.fillRect(60,180,280,150);
+    ctx.fillStyle='#ddeeff';ctx.fillRect(68,188,264,134);
+    // Water
+    const waterGrad=ctx.createLinearGradient(68,220,68,322);
+    waterGrad.addColorStop(0,'rgba(100,180,230,0.7)');waterGrad.addColorStop(1,'rgba(60,140,200,0.9)');
+    ctx.fillStyle=waterGrad;ctx.fillRect(68,250,264,72);
+    // Bubbles
+    ctx.save();ctx.fillStyle='rgba(255,255,255,0.6)';
+    [[90,260],[130,270],[170,255],[220,268],[260,258],[300,272]].forEach(([bx,by])=>{
+      ctx.beginPath();ctx.arc(bx+Math.sin(t*2+bx)*2,by,4+Math.sin(t+by)*2,0,Math.PI*2);ctx.fill();
+    });
+    ctx.restore();
+    // Taps
+    ctx.fillStyle='#aaa';ctx.fillRect(88,178,20,12);ctx.fillRect(310,178,20,12);
+    ctx.fillStyle='#888';ctx.fillRect(92,170,12,10);ctx.fillRect(314,170,12,10);
+    // Bath rim
+    ctx.strokeStyle='#a0b0c0';ctx.lineWidth=3;ctx.strokeRect(60,180,280,150);
+    // Candle on bath edge
+    ctx.fillStyle='#fff';ctx.fillRect(310,170,16,24);
+    const cFH=3+Math.sin(t*5);
+    ctx.fillStyle='#ff8800';ctx.fillRect(316,170-cFH,4,cFH);
+    ctx.fillStyle='#ffff00';ctx.fillRect(317,168-cFH,2,3);
+
+    // Sink (right side)
+    ctx.fillStyle='#ddd';ctx.fillRect(460,190,160,90);
+    ctx.fillStyle='#ccc';ctx.fillRect(470,200,140,74);
+    ctx.fillStyle='rgba(100,180,230,0.3)';ctx.fillRect(472,240,136,32);
+    ctx.strokeStyle='#bbb';ctx.lineWidth=2;ctx.strokeRect(460,190,160,90);
+    // Tap
+    ctx.fillStyle='#aaa';ctx.fillRect(525,185,30,12);ctx.fillStyle='#888';ctx.fillRect(537,175,8,12);
+    // Plug hole
+    ctx.fillStyle='#888';ctx.beginPath();ctx.arc(540,270,5,0,Math.PI*2);ctx.fill();
+    // Mirror above sink
+    ctx.fillStyle='#6a5030';ctx.fillRect(450,80,180,100);
+    ctx.fillStyle='rgba(200,220,255,0.35)';ctx.fillRect(455,85,170,90);
+    ctx.strokeStyle='#8a7050';ctx.lineWidth=3;ctx.strokeRect(450,80,180,100);
+    // Reflection shimmer
+    ctx.save();ctx.globalAlpha=0.25;ctx.fillStyle='#fff';ctx.fillRect(458,88,25,82);ctx.restore();
+
+    // Toilet (far right)
+    ctx.fillStyle='#ddd';ctx.fillRect(580,230,110,110);
+    ctx.fillStyle='#ccc';ctx.fillRect(584,234,102,80);
+    // Tank
+    ctx.fillStyle='#ddd';ctx.fillRect(578,185,114,50);
+    ctx.fillStyle='#ccc';ctx.fillRect(582,189,106,42);
+    ctx.fillStyle='#aaa';ctx.fillRect(620,182,24,6);
+    // Seat
+    ctx.strokeStyle='#bbb';ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(635,256,46,32,0,0,Math.PI*2);ctx.stroke();
+    // Shelf with products
+    ctx.fillStyle='#8a7050';ctx.fillRect(60,130,280,12);
+    [[80,90],[110,95],[150,100],[190,95],[230,85]].forEach(([sx,sy])=>{
+      ctx.fillStyle=`hsl(${sx*2},60%,60%)`;ctx.fillRect(sx,sy,14,40);
+    });
+
+    // Rubber duck on bath
+    ctx.fillStyle='#FFD700';ctx.fillRect(270,248,24,16);
+    ctx.fillStyle='#FF8C00';ctx.fillRect(276,242,14,8);
+    ctx.fillStyle='#000';ctx.fillRect(282,244,3,3);
+  }
+  else if(roomIdx===4){ // GARDEN
+    // Sky gradient (already done in drawRoom but extend)
+    const skyG=ctx.createLinearGradient(0,0,0,FLOOR_Y);
+    skyG.addColorStop(0,'#5080b0');skyG.addColorStop(1,'#80b0d0');
+    ctx.fillStyle=skyG;ctx.fillRect(0,0,CW,FLOOR_Y);
+
+    // Clouds
+    ctx.fillStyle='rgba(255,255,255,0.85)';
+    [[100,80,90,35],[300,50,120,40],[550,90,80,30],[420,120,60,22]].forEach(([cx,cy,cw,ch])=>{
+      ctx.beginPath();ctx.ellipse(cx+Math.sin(t*0.3)*5,cy,cw,ch,0,0,Math.PI*2);ctx.fill();
+    });
+
+    // Grass (floor already green but let's add texture)
+    ctx.fillStyle='#3a7030';ctx.fillRect(0,FLOOR_Y,CW,CH-FLOOR_Y);
+    // Grass blades
+    ctx.save();ctx.strokeStyle='#2a5820';ctx.lineWidth=2;
+    for(let gx=0;gx<CW;gx+=12){
+      const h=8+Math.sin(gx+t)*3;
+      ctx.beginPath();ctx.moveTo(gx,FLOOR_Y);ctx.lineTo(gx+2,FLOOR_Y-h);ctx.stroke();
+    }
+    ctx.restore();
+
+    // Garden path
+    const pathGrad=ctx.createLinearGradient(310,FLOOR_Y,310,CH);
+    pathGrad.addColorStop(0,'#a09060');pathGrad.addColorStop(1,'#807040');
+    ctx.fillStyle=pathGrad;ctx.fillRect(295,FLOOR_Y,130,CH-FLOOR_Y);
+    // Path stones
+    ctx.save();ctx.globalAlpha=0.2;ctx.strokeStyle='#6a5030';ctx.lineWidth=1;
+    for(let py=FLOOR_Y+15;py<CH;py+=30) ctx.strokeRect(300,py,120,25);
+    ctx.restore();
+
+    // Flower beds (left)
+    ctx.fillStyle='#2a4018';ctx.fillRect(40,240,220,100);
+    ctx.strokeStyle='#3a5020';ctx.lineWidth=2;ctx.strokeRect(40,240,220,100);
+    // Orange roses (Hannah's favourite!)
+    const roses=[
+      [60,230],[90,220],[120,235],[150,222],[180,230],[210,218],[240,232],
+      [65,260],[100,255],[145,258],[190,253],[230,260],
+    ];
+    roses.forEach(([rx,ry])=>{
+      // Stem
+      ctx.strokeStyle='#2a6010';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(rx,ry+20);ctx.lineTo(rx,ry+5);ctx.stroke();
+      // Leaves
+      ctx.fillStyle='#3a7020';
+      ctx.beginPath();ctx.ellipse(rx-5,ry+12,8,4,-0.5,0,Math.PI*2);ctx.fill();
+      // Rose petals
+      const rOff=Math.sin(t+rx)*1;
+      ctx.fillStyle='#FF6600';
+      ctx.beginPath();ctx.arc(rx+rOff,ry,9,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#FF4400';
+      ctx.beginPath();ctx.arc(rx+rOff,ry,6,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#FF8020';
+      ctx.beginPath();ctx.arc(rx+rOff,ry,3,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='rgba(255,180,60,0.6)';
+      ctx.beginPath();ctx.arc(rx+rOff-1,ry-1,2,0,Math.PI*2);ctx.fill();
+    });
+
+    // Right flower bed
+    ctx.fillStyle='#2a4018';ctx.fillRect(460,240,220,100);
+    ctx.strokeStyle='#3a5020';ctx.lineWidth=2;ctx.strokeRect(460,240,220,100);
+    const roses2=[[480,230],[510,220],[540,235],[570,222],[600,230],[630,218],[660,232]];
+    roses2.forEach(([rx,ry])=>{
+      ctx.strokeStyle='#2a6010';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(rx,ry+20);ctx.lineTo(rx,ry+5);ctx.stroke();
+      ctx.fillStyle='#3a7020';
+      ctx.beginPath();ctx.ellipse(rx+5,ry+12,8,4,0.5,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#FF6600';ctx.beginPath();ctx.arc(rx,ry,9,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#FF4400';ctx.beginPath();ctx.arc(rx,ry,6,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#FF8020';ctx.beginPath();ctx.arc(rx,ry,3,0,Math.PI*2);ctx.fill();
+    });
+
+    // Garden bench
+    ctx.fillStyle='#6B4020';
+    ctx.fillRect(295,220,130,16); // seat
+    ctx.fillRect(295,190,130,12); // back
+    [[300,206],[416,206]].forEach(([x,y])=>{ctx.fillRect(x,y,8,28);}); // legs
+    ctx.fillRect(295,178,130,14); // top rail
+    // Bench slats
+    ctx.save();ctx.strokeStyle='rgba(0,0,0,0.1)';ctx.lineWidth=1;
+    for(let bx=300;bx<420;bx+=10) ctx.strokeRect(bx,220,8,16);
+    ctx.restore();
+
+    // Trees (background)
+    [[30,60],[640,80],[680,50]].forEach(([tx,ty])=>{
+      // Trunk
+      ctx.fillStyle='#5C3D1E';ctx.fillRect(tx+20,ty+100,20,120);
+      // Foliage – layered
+      ctx.fillStyle='#2a6018';ctx.beginPath();ctx.arc(tx+30,ty+90,55,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#3a7828';ctx.beginPath();ctx.arc(tx+30,ty+70,45,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#4a8838';ctx.beginPath();ctx.arc(tx+30,ty+55,35,0,Math.PI*2);ctx.fill();
+    });
+
+    // Sun
+    ctx.save();
+    ctx.fillStyle='#FFD700';
+    ctx.shadowBlur=30;ctx.shadowColor='#FFD700';
+    ctx.beginPath();ctx.arc(640,60,30,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.strokeStyle='#FFD700';ctx.lineWidth=3;ctx.globalAlpha=0.5;
+    for(let a=0;a<Math.PI*2;a+=Math.PI/6){
+      ctx.beginPath();
+      ctx.moveTo(640+Math.cos(a+t*0.3)*36,60+Math.sin(a+t*0.3)*36);
+      ctx.lineTo(640+Math.cos(a+t*0.3)*50,60+Math.sin(a+t*0.3)*50);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Fence (top of grass)
+    ctx.fillStyle='#8B6535';
+    for(let fx=0;fx<CW;fx+=28){
+      ctx.fillRect(fx,FLOOR_Y-30,18,30);
+      ctx.fillRect(fx,FLOOR_Y-36,18,8);
+    }
+    ctx.fillStyle='#6B4520';
+    ctx.fillRect(0,FLOOR_Y-20,CW,8);
+    ctx.fillRect(0,FLOOR_Y-8,CW,4);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  DOORS
+// ═══════════════════════════════════════════════════════
+function drawDoors(ctx,roomIdx,defeated,t){
+  const room=ROOMS[roomIdx];
+  if(room.leftRoom>=0) drawDoor(ctx,'left',defeated,t);
+  if(room.rightRoom>=0) drawDoor(ctx,'right',defeated,t);
+}
+
+function drawDoor(ctx,side,unlocked,t){
+  const isLeft=(side==='left');
+  const dx=isLeft?0:CW-DOOR_W-4;
+  const dy=DOOR_Y-DOOR_H/2;
+  const dw=DOOR_W, dh=DOOR_H;
+
+  // Door frame (carved stone look)
+  ctx.fillStyle='#3d2a18';ctx.fillRect(dx-4,dy-6,dw+8,dh+12);
+  // Frame inner bevel
+  ctx.fillStyle='#5a4028';ctx.fillRect(dx-2,dy-4,dw+4,dh+8);
+
+  // Door panel
+  if(unlocked){
+    // Open: show room beyond (dark gap)
+    const doorGrad=ctx.createLinearGradient(dx,dy,dx+dw,dy);
+    if(isLeft){
+      doorGrad.addColorStop(0,'#0a0808');doorGrad.addColorStop(1,'#1a1008');
+    } else {
+      doorGrad.addColorStop(0,'#1a1008');doorGrad.addColorStop(1,'#0a0808');
+    }
+    ctx.fillStyle=doorGrad;ctx.fillRect(dx,dy,dw,dh);
+    // Light spill from next room
+    const spillGrad=ctx.createRadialGradient(isLeft?dx:dx+dw,dy+dh/2,0,isLeft?dx:dx+dw,dy+dh/2,120);
+    spillGrad.addColorStop(0,'rgba(255,220,140,0.25)');spillGrad.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=spillGrad;ctx.fillRect(isLeft?dx-50:dx-60,dy-20,160,dh+40);
+    // Arrow
+    ctx.fillStyle='#FFD700';ctx.font='bold 18px serif';ctx.textAlign='center';
+    ctx.fillText(isLeft?'◀':'▶',dx+dw/2,dy+dh/2+6);
+  } else {
+    // Locked door – wood with metal studs
+    const woodGrad=ctx.createLinearGradient(dx,dy,dx+dw,dy);
+    woodGrad.addColorStop(0,'#5a3010');woodGrad.addColorStop(0.3,'#7a4a20');
+    woodGrad.addColorStop(0.7,'#6a3818');woodGrad.addColorStop(1,'#4a2808');
+    ctx.fillStyle=woodGrad;ctx.fillRect(dx,dy,dw,dh);
+    // Wood grain lines
+    ctx.save();ctx.strokeStyle='rgba(0,0,0,0.12)';ctx.lineWidth=1;
+    for(let gy=dy+6;gy<dy+dh;gy+=8){
+      ctx.beginPath();ctx.moveTo(dx,gy+Math.sin(gy)*2);ctx.lineTo(dx+dw,gy+Math.sin(gy+2)*2);ctx.stroke();
+    }
+    ctx.restore();
+    // Panels
+    ctx.strokeStyle='rgba(0,0,0,0.2)';ctx.lineWidth=2;
+    ctx.strokeRect(dx+5,dy+8,dw-10,dh/2-14);
+    ctx.strokeRect(dx+5,dy+dh/2+4,dw-10,dh/2-14);
+    // Handle
+    ctx.fillStyle='#aaa';
+    const hx=isLeft?dx+dw-14:dx+4;
+    ctx.beginPath();ctx.ellipse(hx+5,dy+dh/2,4,7,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ccc';ctx.fillRect(hx+2,dy+dh/2-6,6,3);
+    // Lock
+    ctx.fillStyle='#888';ctx.fillRect(dx+dw/2-6,dy+dh/2-10,12,16);
+    ctx.fillStyle='#aaa';ctx.fillRect(dx+dw/2-4,dy+dh/2-8,8,8);
+    ctx.fillStyle='#555';ctx.beginPath();ctx.arc(dx+dw/2,dy+dh/2-4,3,0,Math.PI*2);ctx.fill();
+    // Lock chain anim
+    const pulse=0.7+Math.sin(t*2)*0.3;
+    ctx.save();ctx.globalAlpha=pulse;ctx.strokeStyle='#FF3333';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(dx+dw/2,dy+dh/2-4,8,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+    // Padlock icon
+    ctx.fillStyle='#FF4444';ctx.font='16px serif';ctx.textAlign='center';
+    ctx.fillText('🔒',dx+dw/2,dy-12);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  INTERACT PROMPT
+// ═══════════════════════════════════════════════════════
+function drawInteractPrompt(ctx,x,y,label,t){
+  const bounce=Math.sin(t*3)*3;
+  const bx=x-50, by=y-55+bounce, bw=100, bh=26;
+  // Bubble bg
+  ctx.fillStyle='rgba(10,10,20,0.85)';
+  roundRect(ctx,bx,by,bw,bh,6);ctx.fill();
+  ctx.strokeStyle='#FFD700';ctx.lineWidth=2;
+  roundRect(ctx,bx,by,bw,bh,6);ctx.stroke();
+  // Tail
+  ctx.fillStyle='rgba(10,10,20,0.85)';
+  ctx.beginPath();ctx.moveTo(x-5,by+bh);ctx.lineTo(x+5,by+bh);ctx.lineTo(x,by+bh+8);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#FFD700';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x-5,by+bh-1);ctx.lineTo(x,by+bh+8);ctx.lineTo(x+5,by+bh-1);ctx.stroke();
+  // Key badge
+  ctx.fillStyle='#FFD700';ctx.font='bold 10px "Press Start 2P"';ctx.textAlign='center';
+  ctx.fillText('[A]',x-20,by+17);
+  ctx.fillStyle='#fff';ctx.font='10px "Press Start 2P"';
+  ctx.fillText(label,x+16,by+17);
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+}
+
+// ═══════════════════════════════════════════════════════
+//  PARTICLES
+// ═══════════════════════════════════════════════════════
+function spawnParticles(x,y,col,n=12){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, sp=2+Math.random()*4;
+    GS.particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,col,life:1,size:4+Math.random()*4});
+  }
+}
+function updateParticles(){
+  GS.particles=GS.particles.filter(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=0.15;p.life-=0.025;return p.life>0;
+  });
+}
+function drawParticles(ctx){
+  GS.particles.forEach(p=>{
+    ctx.save();ctx.globalAlpha=p.life;
+    ctx.fillStyle=p.col;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  STARS (title screen)
+// ═══════════════════════════════════════════════════════
+function initStars(){
+  const c=document.getElementById('star-canvas');
+  if(!c)return;
+  c.width=c.offsetWidth;c.height=c.offsetHeight;
+  const ctx=c.getContext('2d');
+  const stars=Array.from({length:120},()=>({
+    x:Math.random()*c.width,y:Math.random()*c.height,
+    r:Math.random()*1.5+0.3,a:Math.random(),speed:0.003+Math.random()*0.005
+  }));
+  function tick(){
+    ctx.clearRect(0,0,c.width,c.height);
+    stars.forEach(s=>{
+      s.a+=s.speed;if(s.a>1)s.a=0;
+      const alpha=Math.sin(s.a*Math.PI);
+      ctx.fillStyle=`rgba(255,255,255,${alpha*0.8})`;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+// ═══════════════════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ═══════════════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showCharSelect(){
+  showScreen('char-screen');
+  drawPreview('sean-prev','sean');
+  drawPreview('hannah-prev','hannah');
+}
+function drawPreview(canvasId,char){
+  const c=document.getElementById(canvasId);if(!c)return;
+  const ctx=c.getContext('2d');ctx.clearRect(0,0,80,96);
+  // BG circle
+  ctx.fillStyle=char==='sean'?'rgba(74,144,217,0.15)':'rgba(255,107,173,0.15)';
+  ctx.beginPath();ctx.arc(40,48,38,0,Math.PI*2);ctx.fill();
+  if(char==='sean') drawSean(ctx,8,2,4,0,1);
+  else drawHannah(ctx,8,2,4,0,1);
+}
+function selectChar(name){
+  GS.char=name;
+  document.querySelectorAll('.char-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('card-'+name).classList.add('selected');
+  document.getElementById('start-btn').style.display='block';
+}
+
+// ═══════════════════════════════════════════════════════
+//  GAME START / RESTART
+// ═══════════════════════════════════════════════════════
+function startGame(){
+  GS.hp=100;GS.maxHp=100;GS.room=0;
+  GS.defeated=[false,false,false,false,false];
+  GS.px=180;GS.py=FLOOR_Y-PSIZE;
+  GS.dir=1;GS.frame=0;GS.frameTimer=0;GS.moving=false;
+  GS.keys={};GS.inBattle=false;GS.particles=[];
+  GS.interactCooldown=0;
+  GS.nearMonster=false;GS.nearDoorLeft=false;GS.nearDoorRight=false;
+  qPool=shuffle(ALL_Q);qIdx=0;
+  updateHUD();
+  showScreen('game-screen');
+  startLoop();
+}
+function restartGame(){showScreen('title-screen');}
+
+// ═══════════════════════════════════════════════════════
+//  HUD
+// ═══════════════════════════════════════════════════════
+function updateHUD(){
+  document.getElementById('hud-name').textContent=(GS.char==='sean'?'♟ SEAN':'♟ HANNAH');
+  const pct=Math.max(0,(GS.hp/GS.maxHp)*100);
+  const fill=document.getElementById('hp-fill');
+  fill.style.width=pct+'%';
+  fill.style.background=pct>50?'linear-gradient(90deg,#4CAF50,#8BC34A)':pct>25?'linear-gradient(90deg,#FF9800,#FFC107)':'linear-gradient(90deg,#F44336,#FF6B6B)';
+  document.getElementById('hp-digits').textContent=Math.max(0,GS.hp)+'/'+GS.maxHp;
+  const def=GS.defeated.filter(Boolean).length;
+  document.getElementById('hud-info').innerHTML='Room '+(GS.room+1)+'/5<br>Monsters '+def+'/5';
+}
+
+// ═══════════════════════════════════════════════════════
+//  MAIN GAME LOOP
+// ═══════════════════════════════════════════════════════
+function startLoop(){
+  if(GS.raf)cancelAnimationFrame(GS.raf);
+  document.onkeydown=e=>{
+    GS.keys[e.key]=true;
+    // Press A (or Z/X/Space/Enter) to interact
+    if(['a','A','z','Z','x','X',' ','Enter'].includes(e.key)){
+      handleInteract();
+    }
+    e.preventDefault&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)&&e.preventDefault();
+  };
+  document.onkeyup=e=>{GS.keys[e.key]=false;};
+
+  const canvas=document.getElementById('gc');
+  const ctx=canvas.getContext('2d');
+  let last=0;
+  function loop(ts){
+    const dt=ts-last;last=ts;
+    if(!GS.inBattle){update(dt,ts/1000);render(ctx,ts/1000);}
+    GS.raf=requestAnimationFrame(loop);
+  }
+  GS.raf=requestAnimationFrame(loop);
+}
+
+// ═══════════════════════════════════════════════════════
+//  UPDATE
+// ═══════════════════════════════════════════════════════
+function update(dt,t){
+  if(GS.interactCooldown>0) GS.interactCooldown-=dt;
+  const k=GS.keys;
+  let nx=GS.px, ny=GS.py, moved=false;
+
+  if(k['ArrowLeft']||k['a']||k['A']){if(!['a','A'].includes(k.lastA)){nx-=PSPD;GS.dir=-1;moved=true;}}
+  if(k['ArrowRight']||k['d']||k['D']){nx+=PSPD;GS.dir=1;moved=true;}
+  if(k['ArrowUp']||k['w']||k['W']){ny-=PSPD;moved=true;}
+  if(k['ArrowDown']||k['s']||k['S']){ny+=PSPD;moved=true;}
+
+  // Fix: only move with arrow+wasd, not A key
+  if(k['ArrowLeft']) {nx=GS.px-PSPD;GS.dir=-1;moved=true;}
+  if(k['ArrowRight']){nx=GS.px+PSPD;GS.dir=1;moved=true;}
+  if(k['ArrowUp'])   {ny=GS.py-PSPD;moved=true;}
+  if(k['ArrowDown']) {ny=GS.py+PSPD;moved=true;}
+  // WASD (not A alone which is interact)
+  if(k['w']||k['W']){ny=GS.py-PSPD;moved=true;}
+  if(k['s']||k['S']){ny=GS.py+PSPD;moved=true;}
+  if(k['d']||k['D']){nx=GS.px+PSPD;GS.dir=1;moved=true;}
+
+  // Clamp
+  nx=Math.max(PSIZE,Math.min(CW-PSIZE,nx));
+  ny=Math.max(FLOOR_Y-PSIZE*2,Math.min(CH-PSIZE,ny));
+
+  // Sprite animation
+  if(moved){
+    GS.frameTimer+=dt;
+    if(GS.frameTimer>120){GS.frame=1-GS.frame;GS.frameTimer=0;}
+  } else {
+    GS.frame=0;GS.frameTimer=0;
+  }
+  GS.moving=moved;
+
+  GS.px=nx;GS.py=ny;
+
+  // Proximity checks
+  const room=ROOMS[GS.room];
+  const monDefeated=GS.defeated[room.monsterIdx];
+  const monDist=Math.hypot(GS.px-MON_X,GS.py-MON_Y);
+  GS.nearMonster=!monDefeated&&monDist<INTERACT_R;
+
+  GS.nearDoorLeft=false;GS.nearDoorRight=false;
+  if(room.leftRoom>=0){
+    const dDist=Math.hypot(GS.px-DOOR_X_L,GS.py-DOOR_Y);
+    if(dDist<INTERACT_R) GS.nearDoorLeft=true;
+  }
+  if(room.rightRoom>=0){
+    const dDist=Math.hypot(GS.px-DOOR_X_R,GS.py-DOOR_Y);
+    if(dDist<INTERACT_R) GS.nearDoorRight=true;
+  }
+
+  updateParticles();
+}
+
+// ═══════════════════════════════════════════════════════
+//  INTERACT (Press A)
+// ═══════════════════════════════════════════════════════
+function handleInteract(){
+  if(GS.inBattle||GS.interactCooldown>0) return;
+
+  const room=ROOMS[GS.room];
+  const monDefeated=GS.defeated[room.monsterIdx];
+
+  // Monster interact
+  if(GS.nearMonster && !monDefeated){
+    GS.interactCooldown=500;
+    startBattle(room.monsterIdx);
+    return;
+  }
+
+  // Door interact
+  if(GS.nearDoorLeft && room.leftRoom>=0){
+    if(monDefeated){
+      GS.interactCooldown=500;
+      enterRoom(room.leftRoom,'right');
+    } else {
+      flashLockedDoor();
+    }
+    return;
+  }
+  if(GS.nearDoorRight && room.rightRoom>=0){
+    if(monDefeated){
+      GS.interactCooldown=500;
+      if(room.rightRoom===5){triggerEnding();return;}
+      enterRoom(room.rightRoom,'left');
+    } else {
+      flashLockedDoor();
+    }
+    return;
+  }
+}
+
+function flashLockedDoor(){
+  spawnParticles(GS.px,GS.py,'#FF4444',8);
+}
+
+function enterRoom(toRoom,enterFrom){
+  spawnParticles(GS.px,GS.py,'#FFD700',10);
+  GS.room=toRoom;
+  GS.px=enterFrom==='left'?100:CW-100;
+  GS.py=FLOOR_Y-PSIZE;
+  GS.nearMonster=false;GS.nearDoorLeft=false;GS.nearDoorRight=false;
+  updateHUD();
+}
+
+// ═══════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════
+function render(ctx,t){
+  ctx.clearRect(0,0,CW,CH);
+  const room=ROOMS[GS.room];
+  const monDefeated=GS.defeated[room.monsterIdx];
+
+  drawRoom(ctx,GS.room,t);
+  drawDoors(ctx,GS.room,monDefeated,t);
+
+  // Monster
+  if(!monDefeated){
+    const s=3;
+    drawMonsterSprite(ctx,room.monsterIdx,MON_X-8*s,MON_Y-16*s,s,t);
+    // Name tag
+    ctx.save();
+    ctx.fillStyle='rgba(0,0,0,0.75)';
+    const mn=MONSTERS[room.monsterIdx].name;
+    const nw=mn.length*6.5+12;
+    roundRect(ctx,MON_X-nw/2,MON_Y-80,nw,20,4);ctx.fill();
+    ctx.strokeStyle=MONSTERS[room.monsterIdx].color;ctx.lineWidth=1.5;
+    roundRect(ctx,MON_X-nw/2,MON_Y-80,nw,20,4);ctx.stroke();
+    ctx.fillStyle=MONSTERS[room.monsterIdx].color;
+    ctx.font='7px "Press Start 2P"';ctx.textAlign='center';
+    ctx.fillText(mn,MON_X,MON_Y-65);
+    ctx.restore();
+  }
+
+  // Player
+  const s=3;
+  const spriteW=16*s, spriteH=21*s;
+  const ox=GS.px-spriteW/2, oy=GS.py-spriteH+4;
+  // Shadow
+  ctx.save();ctx.globalAlpha=0.3;ctx.fillStyle='#000';
+  ctx.beginPath();ctx.ellipse(GS.px,GS.py+4,14,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  if(GS.char==='sean') drawSean(ctx,ox,oy,s,GS.frame,GS.dir);
+  else drawHannah(ctx,ox,oy,s,GS.frame,GS.dir);
+
+  // Interact prompts
+  if(GS.nearMonster&&!GS.defeated[ROOMS[GS.room].monsterIdx]){
+    drawInteractPrompt(ctx,MON_X,MON_Y-80,'FIGHT',t);
+  }
+  if(GS.nearDoorLeft){
+    const lbl=GS.defeated[ROOMS[GS.room].monsterIdx]?'ENTER':'LOCKED';
+    drawInteractPrompt(ctx,DOOR_X_L,DOOR_Y-DOOR_H/2-10,lbl,t);
+  }
+  if(GS.nearDoorRight){
+    const lbl=GS.defeated[ROOMS[GS.room].monsterIdx]?'ENTER':'LOCKED';
+    drawInteractPrompt(ctx,DOOR_X_R,DOOR_Y-DOOR_H/2-10,lbl,t);
+  }
+
+  drawParticles(ctx);
+}
+
+// ═══════════════════════════════════════════════════════
+//  BATTLE
+// ═══════════════════════════════════════════════════════
+let battleAnimRaf=null;
+function startBattle(monsterIdx){
+  if(GS.inBattle)return;
+  GS.inBattle=true;
+  cancelAnimationFrame(GS.raf);
+
+  GS.monster={...MONSTERS[monsterIdx]};
+  GS.monsterHp=GS.monster.maxHp;
+  GS.bQAnswered=0;
+  GS.bPhase='question';
+
+  document.getElementById('bt-pname').textContent=GS.char==='sean'?'SEAN':'HANNAH';
+  document.getElementById('bt-ename').textContent=GS.monster.name;
+  document.getElementById('bt-ename').style.color=GS.monster.color;
+  updateBattleHP();
+
+  document.getElementById('bt-msg').innerHTML=
+    `<span class="hl">${GS.monster.name}</span> appeared!<br>
+     <span style="font-family:Nunito,sans-serif;font-size:12px;color:#aaa">${GS.monster.desc}</span>`;
+  document.getElementById('qbox').style.display='block';
+  document.getElementById('bt-cont').style.display='none';
+
+  showScreen('battle-screen');
+
+  // Animate battle sprites
+  let bf=0,bft=0;
+  function battleAnim(){
+    bft++;if(bft>15){bf=1-bf;bft=0;}
+    drawPlayerBattle(document.getElementById('bt-player'),GS.char,bf);
+    drawMonsterBattle(document.getElementById('bt-enemy'),monsterIdx);
+    battleAnimRaf=requestAnimationFrame(battleAnim);
+  }
+  battleAnim();
+
+  setTimeout(()=>showBattleQ(),1500);
+}
+
+function updateBattleHP(){
+  const pp=Math.max(0,(GS.hp/GS.maxHp)*100);
+  const ep=Math.max(0,(GS.monsterHp/GS.monster.maxHp)*100);
+  document.getElementById('bt-php').style.width=pp+'%';
+  document.getElementById('bt-ehp').style.width=ep+'%';
+  document.getElementById('bt-pdig').textContent=Math.max(0,GS.hp)+'/'+GS.maxHp;
+  document.getElementById('bt-edig').textContent=Math.max(0,GS.monsterHp)+'/'+GS.monster.maxHp;
+  const hpFill=document.getElementById('bt-php');
+  hpFill.style.background=pp>50?'linear-gradient(90deg,#4CAF50,#8BC34A)':pp>25?'linear-gradient(90deg,#FF9800,#FFC107)':'linear-gradient(90deg,#F44336,#FF6B6B)';
+  updateHUD();
+}
+
+function showBattleQ(){
+  const q=nextQ();
+  GS.bQ=q;
+  const need=GS.monster.toWin, done=GS.bQAnswered;
+  document.getElementById('qnum').textContent='Question '+(done+1)+' of '+need;
+  document.getElementById('qtxt').textContent=q.q;
+  const answers=shuffle([{t:q.correct,ok:true},...q.wrong.map(w=>({t:w,ok:false}))]);
+  const grid=document.getElementById('agrid');
+  grid.innerHTML='';
+  answers.forEach(a=>{
+    const btn=document.createElement('button');
+    btn.className='abtn';btn.textContent=a.t;
+    btn.onclick=()=>answerQ(a.ok,btn);
+    grid.appendChild(btn);
+  });
+  document.getElementById('bt-msg').textContent='❓ Answer the question to attack!';
+  document.getElementById('bt-cont').style.display='none';
+}
+
+function answerQ(isOk,btn){
+  document.querySelectorAll('.abtn').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===GS.bQ.correct) b.classList.add('correct');
+  });
+  if(isOk){
+    btn.classList.add('correct');
+    GS.monsterHp--;GS.bQAnswered++;
+    updateBattleHP();
+    if(GS.monsterHp<=0||GS.bQAnswered>=GS.monster.toWin){
+      document.getElementById('bt-msg').innerHTML=`⚔️ <span class="hl">CORRECT!</span> Critical hit!<br><strong style="color:#FFD700">🎉 ${GS.monster.name} is defeated!</strong>`;
+      GS.bPhase='won';
+      document.getElementById('bt-cont').style.display='block';
+      document.getElementById('bt-cont').textContent='🎉 VICTORY! ▶';
+    } else {
+      document.getElementById('bt-msg').innerHTML=`⚔️ <span class="hl">CORRECT!</span> Hit! (${GS.bQAnswered}/${GS.monster.toWin})`;
+      document.getElementById('bt-cont').style.display='block';
+      document.getElementById('bt-cont').textContent='NEXT QUESTION ▶';
+    }
+  } else {
+    btn.classList.add('wrong');
+    GS.hp-=GS.monster.dmg;
+    if(GS.hp<=0){GS.hp=25;document.getElementById('bt-msg').innerHTML=`💔 <span style="color:#FF6B6B">WRONG!</span> You fainted...<br><strong style="color:#FF6B6B">Love gives you strength to keep going!</strong>`;}
+    else document.getElementById('bt-msg').innerHTML=`💔 <span style="color:#FF6B6B">WRONG!</span> ${GS.monster.name} hit you for <strong style="color:#FF4444">${GS.monster.dmg} damage!</strong>`;
+    updateBattleHP();
+    GS.bPhase='retry';
+    document.getElementById('bt-cont').style.display='block';
+    document.getElementById('bt-cont').textContent='TRY AGAIN ▶';
+  }
+}
+
+function battleContinue(){
+  if(GS.bPhase==='won'){
+    cancelAnimationFrame(battleAnimRaf);
+    const idx=ROOMS[GS.room].monsterIdx;
+    GS.defeated[idx]=true;
+    GS.hp=Math.min(GS.maxHp,GS.hp+GS.monster.reward);
+    GS.inBattle=false;
+    GS.interactCooldown=800;
+    GS.px=180;GS.py=FLOOR_Y-PSIZE;
+    GS.nearMonster=false;
+    updateHUD();
+    showScreen('game-screen');
+    startLoop();
+  } else {
+    GS.bPhase='question';
+    showBattleQ();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  ENDING
+// ═══════════════════════════════════════════════════════
+function triggerEnding(){
+  cancelAnimationFrame(GS.raf);
+  cancelAnimationFrame(battleAnimRaf);
+  const isSean=GS.char==='sean';
+  const ec=document.getElementById('end-canvas');
+  const ctx=ec.getContext('2d');
+  // Draw both characters together
+  ctx.clearRect(0,0,200,120);
+  // Bg heart glow
+  ctx.save();ctx.globalAlpha=0.15;ctx.fillStyle='#FF6BAD';
+  ctx.beginPath();ctx.arc(100,60,60,0,Math.PI*2);ctx.fill();ctx.restore();
+  // Both chars side by side
+  const s=2;
+  drawSean(ctx,20,8,s,0,1);
+  drawHannah(ctx,90,8,s,0,-1);
+  // Heart between them
+  ctx.font='20px serif';ctx.textAlign='center';ctx.fillText('❤',100,52);
+
+  document.getElementById('end-story').innerHTML=isSean
+    ?`<strong>Sean</strong> fought through every room, answered every question, and defeated every monster — all for <strong>Hannah</strong>! 💕<br><br>
+      He opened the final door to find her waiting — orange roses in her hands, Diet Coke at her side, and that laugh he loves more than anything.<br><br>
+      <strong>They lived happily ever after. ❤️</strong>`
+    :`<strong>Hannah</strong> fought through every room, answered every question, and defeated every monster — all for <strong>Sean</strong>! 💕<br><br>
+      She opened the final door to find him there — coffee in hand, calm as ever, with that quiet smile she loves more than anything.<br><br>
+      <strong>They lived happily ever after. ❤️</strong>`;
+  showScreen('end-screen');
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+window.onload=()=>{
+  initStars();
+  // Fix movement: only use dedicated keys
+  document.onkeydown=null;
+};
+</script>
+</body>
+</html>
